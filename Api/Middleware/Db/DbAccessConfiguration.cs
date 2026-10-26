@@ -4,24 +4,24 @@ namespace Self.Api.Middleware.Db;
 /// </summary>
 internal static class DbAccessConfiguration
 {
-    private static DbAccessOptions Options = new();
     public static void ConfigureDbAccessOptions<TBuilder>(
         this IServiceCollection services, 
-        Action<DbAccessOptions> settings)
+        Action<DbAccessOptions> setup)
         where TBuilder : DbBuilder, new()
     {
-        settings.Invoke(Options);
+        DbAccessOptions settings = new();
+        setup.Invoke(settings);
 
         TBuilder builder = new();
 
         services.AddDbContext<DbContextPrimary>(options => 
         {
-            builder.Primary(options, Options.PrimaryDbConnection);
+            builder.Primary(options, settings.PrimaryDbConnection);
         }); 
 
         services.AddDbContext<DbContextReplica>(options => 
         {
-            builder.Replica(options, Options.ReplicaDbConnection);
+            builder.Replica(options, settings.ReplicaDbConnection);
         }); 
     }
 }

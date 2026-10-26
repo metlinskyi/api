@@ -4,29 +4,30 @@ namespace Self.Api.Middleware.Web;
 /// </summary>
 internal static class WebAccessConfiguration
 {
-    private static WebAccessOptions Options = new();
-
-    public static void ConfigureWebAccessOptions(this IServiceCollection srvs, Action<WebAccessOptions> options)
+    private static WebAccessOptions settings = new();
+    public static void ConfigureWebAccessOptions(
+        this IServiceCollection services, 
+        Action<WebAccessOptions> setup)
     {        
-        options.Invoke(Options);
+        setup.Invoke(settings);
 
-        if (Options.EnabledOpenApi)
+        if (settings.EnabledOpenApi)
         {
-            srvs.AddOpenApi();
+            services.AddOpenApi();
         }
 
-        if (Options.IsProduction)
+        if (settings.IsProduction)
         {
-            Options.CorsPolicy = WebAccessOptions.ProductionCorsPolicy;
+            settings.CorsPolicy = WebAccessOptions.ProductionCorsPolicy;
         }
         else
         {
-            Options.CorsPolicy = WebAccessOptions.DevelopmentCorsPolicy;
+            settings.CorsPolicy = WebAccessOptions.DevelopmentCorsPolicy;
         }
 
-        srvs.AddCors(options =>
+        services.AddCors(options =>
         {
-            options.AddPolicy(Options.CorsPolicy,
+            options.AddPolicy(settings.CorsPolicy,
                 policy =>
                 {
                     policy
@@ -36,14 +37,14 @@ internal static class WebAccessConfiguration
                 });
         });
 
-        srvs.AddHttpContextAccessor();
+        services.AddHttpContextAccessor();
     }
 
     public static void UseWebAccess(this WebApplication webApp)
     {
-        webApp.UseCors(Options.CorsPolicy);
+        webApp.UseCors(settings.CorsPolicy);
         
-        if(Options.EnabledOpenApi)
+        if(settings.EnabledOpenApi)
         {
             webApp.MapOpenApi();
         }

@@ -27,7 +27,7 @@ services.ConfigureAuthOptions(options =>
     options.JwtKey = settings.GetValue<string>("Auth:Key");
 });
 
-// Cahing
+// Caching
 services.ConfigureCachingOptions<RedisSettings>(options =>
 {
     options.Settings = settings.GetValue<RedisSettings>("Caching:Redis")!;
