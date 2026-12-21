@@ -1,0 +1,93 @@
+entities:
+
+  domain:
+    description: Represents a domain entity.
+    properties:
+      name:
+        type: string
+        description: The name of the domain.
+        validation:
+          required: true
+          minLength: 4
+          maxLength: 255
+          pattern: '^[\w\.-]+\.\w{2,}$'
+
+  email_address:
+    description: Represents an email address entity.
+    properties:
+      domain:
+        type: domain
+        description: The domain part of the email address (after the @ symbol).
+        validation:
+          required: true
+      local:
+        type: string
+        description: The local part of the email address (before the @ symbol).
+        validation:
+          required: true
+          minLength: 1
+          maxLength: 64
+          pattern: '^[\w\.-]+$'
+
+  credentials:
+    description: Represents user credentials.
+    properties:
+      email:
+        type: email_address
+        description: The user's email address.
+        validation:
+          required: true
+      password:
+        type: string
+        description: The user's password.
+        validation:
+          required: true
+          minLength: 8
+          maxLength: 128
+          pattern: '^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$'
+
+  user:
+    description: Represents a user in the system.
+    properties:
+      id:
+        type: string
+        description: Unique identifier for the user.
+        validation:
+          required: true
+          pattern: '^[a-f0-9]{24}$'
+      email:
+        type: email_address
+        validation:
+          required: true
+
+
+
+channels:
+
+  apps:
+    
+
+
+  auth:
+    login:
+      description: Event triggered when a user logs in.
+      permissions: [guest]
+      payload:
+        credentials:
+            type: credentials
+            description: The credentials for the user.
+            validation:
+              required: true
+    logout:
+      description: Event triggered when a user logs out.
+      permissions: [user]
+      payload:
+        user_id:
+          type: string
+          description: The unique identifier of the user logging out.
+          validation:
+            required: true
+            pattern: '^[a-f0-9]{24}$'
+
+
+  events:

@@ -24,7 +24,7 @@ services.ConfigureHttpJsonOptions(options =>
 // Authorization 
 services.ConfigureAuthOptions(options =>
 {
-    options.JwtKey = settings.GetValue<string>("Auth:Key");
+    options.JwtKey = settings.GetValue<string>("Auth:JwtKey");
 });
 
 // Caching
